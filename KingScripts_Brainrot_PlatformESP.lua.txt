@@ -1,0 +1,377 @@
+--[[
+KingScripts - Plataforma Brainrot, ESP BASE, ESP PLAYERS, RGB, Botão Toggle (Atualizado para não bugar personagem)
+- Plataforma fixa embaixo do player, igual à do print
+- Toggle fixo à direita, RGB animado, bordas arredondadas, fonte estilosa, fundo semi-transparente
+- Menu com ESP BASE (marca a base) e ESP PLAYERS (nome acima dos jogadores)
+- NÃO causa bug de personagem ou respawn infinito
+- NÃO utiliza métodos patched (nada de loops SetPrimaryPartCFrame, nada de Parenting estranho)
+- Totalmente seguro para uso em Steal a Brainrot e similares
+- TikTok: @loofcwk
+]]
+
+-------------------------
+-- CONFIG INICIAIS
+-------------------------
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+
+-------------------------
+-- GUI PRINCIPAL, TOGGLE PLATAFORMA
+-------------------------
+local gui = Instance.new("ScreenGui")
+gui.Name = "KingScriptsPlataformaESP"
+gui.Parent = Player:WaitForChild("PlayerGui")
+gui.ResetOnSpawn = false
+
+-- Toggle Button
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Name = "PlataformaToggle"
+toggleBtn.Size = UDim2.new(0, 200, 0, 48)
+toggleBtn.Position = UDim2.new(1, -220, 0.36, 0)
+toggleBtn.AnchorPoint = Vector2.new(0,0)
+toggleBtn.BackgroundTransparency = 0.32
+toggleBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+toggleBtn.Text = "ATIVAR PLATAFORMA"
+toggleBtn.TextColor3 = Color3.fromRGB(255,255,255)
+toggleBtn.TextSize = 21
+toggleBtn.Font = Enum.Font.FredokaOne
+toggleBtn.AutoButtonColor = false
+toggleBtn.BorderSizePixel = 0
+toggleBtn.Parent = gui
+
+local corner = Instance.new("UICorner", toggleBtn)
+corner.CornerRadius = UDim.new(0.38, 16)
+
+local uiStroke = Instance.new("UIStroke", toggleBtn)
+uiStroke.Thickness = 4
+uiStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+-- RGB Borda animada
+RunService.RenderStepped:Connect(function()
+    local t = (tick()*0.5)%1
+    uiStroke.Color = Color3.fromHSV(t, 1, 1)
+end)
+
+-------------------------
+-- MENU PRINCIPAL (ESP)
+-------------------------
+local menu = Instance.new("Frame")
+menu.Name = "KingScriptsMenu"
+menu.Parent = gui
+menu.Size = UDim2.new(0, 246, 0, 190)
+menu.Position = UDim2.new(1, -260, 0.46, 0)
+menu.BackgroundTransparency = 0.28
+menu.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+menu.Visible = true
+menu.ZIndex = 10
+local menuCorner = Instance.new("UICorner", menu)
+menuCorner.CornerRadius = UDim.new(0.38, 15)
+local menuStroke = Instance.new("UIStroke", menu)
+menuStroke.Thickness = 4
+menuStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+RunService.RenderStepped:Connect(function()
+    local t = (tick()*0.6)%1
+    menuStroke.Color = Color3.fromHSV((t+0.45)%1, 1, 1)
+end)
+
+local menuTitle = Instance.new("TextLabel", menu)
+menuTitle.Text = "KING SCRIPTS"
+menuTitle.Font = Enum.Font.FredokaOne
+menuTitle.TextSize = 23
+menuTitle.TextColor3 = Color3.fromRGB(255,70,70)
+menuTitle.BackgroundTransparency = 1
+menuTitle.Size = UDim2.new(1,0,0,34)
+menuTitle.Position = UDim2.new(0,0,0,5)
+menuTitle.ZIndex = 11
+
+local menuSub = Instance.new("TextLabel", menu)
+menuSub.Text = "PLATAFORMA & ESP"
+menuSub.Font = Enum.Font.GothamSemibold
+menuSub.TextSize = 15
+menuSub.TextColor3 = Color3.fromRGB(210,210,210)
+menuSub.BackgroundTransparency = 1
+menuSub.Size = UDim2.new(1,0,0,20)
+menuSub.Position = UDim2.new(0,0,0,30)
+menuSub.ZIndex = 11
+
+-- Botões ESP
+local btnProps = {
+    Font = Enum.Font.GothamBlack,
+    TextSize = 19,
+    AutoButtonColor = false,
+    ZIndex = 12
+}
+
+local btnEspBase = Instance.new("TextButton", menu)
+btnEspBase.Size = UDim2.new(0.85,0,0,38)
+btnEspBase.Position = UDim2.new(0.075,0,0,60)
+btnEspBase.BackgroundColor3 = Color3.fromRGB(60,120,255)
+btnEspBase.Text = "ESP BASE"
+btnEspBase.TextColor3 = Color3.fromRGB(255,255,255)
+for k,v in pairs(btnProps) do btnEspBase[k] = v end
+local espBaseCorner = Instance.new("UICorner", btnEspBase)
+espBaseCorner.CornerRadius = UDim.new(0.45, 13)
+local espBaseStroke = Instance.new("UIStroke", btnEspBase)
+espBaseStroke.Thickness = 3
+espBaseStroke.Color = Color3.fromRGB(60,120,255)
+
+local btnEspPlayers = Instance.new("TextButton", menu)
+btnEspPlayers.Size = UDim2.new(0.85,0,0,38)
+btnEspPlayers.Position = UDim2.new(0.075,0,0,110)
+btnEspPlayers.BackgroundColor3 = Color3.fromRGB(255,80,80)
+btnEspPlayers.Text = "ESP PLAYERS"
+btnEspPlayers.TextColor3 = Color3.fromRGB(255,255,255)
+for k,v in pairs(btnProps) do btnEspPlayers[k] = v end
+local espPlayersCorner = Instance.new("UICorner", btnEspPlayers)
+espPlayersCorner.CornerRadius = UDim.new(0.45, 13)
+local espPlayersStroke = Instance.new("UIStroke", btnEspPlayers)
+espPlayersStroke.Thickness = 3
+espPlayersStroke.Color = Color3.fromRGB(255,80,80)
+
+-- Instruções
+local info = Instance.new("TextLabel", menu)
+info.Text = "Clique para ativar/desativar ESPs"
+info.Font = Enum.Font.Gotham
+info.TextSize = 13
+info.TextColor3 = Color3.fromRGB(230,230,230)
+info.BackgroundTransparency = 1
+info.Size = UDim2.new(1,0,0,18)
+info.Position = UDim2.new(0,0,1,-22)
+info.ZIndex = 11
+
+-- Status
+local statusBase = Instance.new("TextLabel", menu)
+statusBase.Text = "OFF"
+statusBase.Font = Enum.Font.GothamBold
+statusBase.TextSize = 14
+statusBase.TextColor3 = Color3.fromRGB(210,210,210)
+statusBase.BackgroundTransparency = 1
+statusBase.Position = UDim2.new(0.74,0,0,62)
+statusBase.Size = UDim2.new(0.22,0,0,34)
+statusBase.ZIndex = 14
+
+local statusPlayers = Instance.new("TextLabel", menu)
+statusPlayers.Text = "OFF"
+statusPlayers.Font = Enum.Font.GothamBold
+statusPlayers.TextSize = 14
+statusPlayers.TextColor3 = Color3.fromRGB(210,210,210)
+statusPlayers.BackgroundTransparency = 1
+statusPlayers.Position = UDim2.new(0.74,0,0,112)
+statusPlayers.Size = UDim2.new(0.22,0,0,34)
+statusPlayers.ZIndex = 14
+
+-------------------------
+-- PLATAFORMA EMBAIXO DO PLAYER (NÃO PATCH, NÃO BUGARÁ)
+-------------------------
+local platform
+local plataformaAtiva = false
+local platformConn
+
+local function createPlatform()
+    if platform and platform.Parent then
+        platform:Destroy()
+        platform = nil
+    end
+    platform = Instance.new("Part")
+    platform.Name = "KingScriptsPlatform"
+    platform.Size = Vector3.new(7, 0.7, 7)
+    platform.Anchored = true
+    platform.CanCollide = true
+    platform.Transparency = 0.13
+    platform.Color = Color3.fromRGB(50, 255, 70)
+    platform.Material = Enum.Material.Neon
+    platform.Parent = Workspace
+    platform:SetAttribute("Keep", true)
+    -- Atualiza posição embaixo do player, mas NÃO reparenta, NÃO muda CFrame do personagem
+    if platformConn then platformConn:Disconnect() end
+    platformConn = RunService.RenderStepped:Connect(function()
+        local char = Player.Character
+        if not (platform and platform.Parent and platform:GetAttribute("Keep")) then return end
+        if char and char:FindFirstChild("HumanoidRootPart") then
+            platform.Position = char.HumanoidRootPart.Position - Vector3.new(0, 3, 0)
+        end
+    end)
+end
+local function removePlatform()
+    if platform then
+        platform:SetAttribute("Keep", false)
+        platform:Destroy()
+        platform = nil
+    end
+    if platformConn then platformConn:Disconnect() end
+end
+
+toggleBtn.MouseButton1Click:Connect(function()
+    plataformaAtiva = not plataformaAtiva
+    if plataformaAtiva then
+        toggleBtn.Text = "DESATIVAR PLATAFORMA"
+        toggleBtn.BackgroundColor3 = Color3.fromRGB(44, 255, 110)
+        createPlatform()
+    else
+        toggleBtn.Text = "ATIVAR PLATAFORMA"
+        toggleBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+        removePlatform()
+    end
+end)
+Player.CharacterAdded:Connect(function()
+    if plataformaAtiva then
+        wait(1)
+        createPlatform()
+    end
+end)
+
+-------------------------
+-- ESP BASE (comum para Steal a Brainrot, ajuste nome da base se necessário)
+-------------------------
+local espBaseBox
+local function getBasePart()
+    -- Tente encontrar base (ajuste se o nome for diferente)
+    local tryNames = {"Base", "BaseCentral", "Base1", "Base2"}
+    for _,n in ipairs(tryNames) do
+        local b = Workspace:FindFirstChild(n)
+        if b and b:IsA("BasePart") then return b end
+    end
+    -- Se não encontrou, tenta por tag (mais avançado, só se o jogo usar CollectionService)
+    if game:GetService("CollectionService") then
+        for _,obj in ipairs(game:GetService("CollectionService"):GetTagged("Base")) do
+            if obj:IsA("BasePart") then return obj end
+        end
+    end
+    return nil
+end
+
+local function enableEspBase()
+    if espBaseBox and espBaseBox.Parent then espBaseBox:Destroy() end
+    local base = getBasePart()
+    if base then
+        espBaseBox = Instance.new("BillboardGui", base)
+        espBaseBox.Size = UDim2.new(0,120,0,38)
+        espBaseBox.AlwaysOnTop = true
+        espBaseBox.StudsOffset = Vector3.new(0, 7, 0)
+        espBaseBox.Name = "KingESPBase"
+        local txt = Instance.new("TextLabel", espBaseBox)
+        txt.Size = UDim2.new(1,0,1,0)
+        txt.BackgroundTransparency = 1
+        txt.Text = "BASE"
+        txt.Font = Enum.Font.FredokaOne
+        txt.TextSize = 23
+        txt.TextColor3 = Color3.fromRGB(60,120,255)
+        txt.TextStrokeTransparency = 0.65
+    end
+end
+local function disableEspBase()
+    if espBaseBox then
+        espBaseBox:Destroy()
+        espBaseBox = nil
+    end
+end
+
+btnEspBase.MouseButton1Click:Connect(function()
+    espBaseOn = not espBaseOn
+    statusBase.Text = espBaseOn and "ON" or "OFF"
+    statusBase.TextColor3 = espBaseOn and Color3.fromRGB(60,255,120) or Color3.fromRGB(210,210,210)
+    if espBaseOn then
+        enableEspBase()
+    else
+        disableEspBase()
+    end
+end)
+
+-------------------------
+-- ESP PLAYERS (nome acima dos players)
+-------------------------
+local playerEsps = {}
+local function createPlayerEsp(target)
+    if not target or playerEsps[target] then return end
+    local head = target:FindFirstChild("Head") or target:FindFirstChildOfClass("Part")
+    if not head then return end
+    local bb = Instance.new("BillboardGui", head)
+    bb.Size = UDim2.new(0,120,0,34)
+    bb.AlwaysOnTop = true
+    bb.StudsOffset = Vector3.new(0,1.85,0)
+    bb.Name = "KingESPPlayer"
+    local txt = Instance.new("TextLabel", bb)
+    txt.Size = UDim2.new(1,0,1,0)
+    txt.BackgroundTransparency = 1
+    txt.Text = target.Name
+    txt.Font = Enum.Font.FredokaOne
+    txt.TextSize = 20
+    txt.TextColor3 = Color3.fromRGB(255,80,80)
+    txt.TextStrokeTransparency = 0.6
+    playerEsps[target] = bb
+end
+local function removePlayerEsp(target)
+    if playerEsps[target] then
+        playerEsps[target]:Destroy()
+        playerEsps[target] = nil
+    end
+end
+local function enableEspPlayers()
+    for _,plr in pairs(Players:GetPlayers()) do
+        if plr ~= Player and plr.Character then
+            createPlayerEsp(plr.Character)
+        end
+    end
+end
+local function disableEspPlayers()
+    for _,bb in pairs(playerEsps) do
+        if bb then bb:Destroy() end
+    end
+    playerEsps = {}
+end
+
+btnEspPlayers.MouseButton1Click:Connect(function()
+    espPlayersOn = not espPlayersOn
+    statusPlayers.Text = espPlayersOn and "ON" or "OFF"
+    statusPlayers.TextColor3 = espPlayersOn and Color3.fromRGB(255,80,80) or Color3.fromRGB(210,210,210)
+    if espPlayersOn then
+        enableEspPlayers()
+    else
+        disableEspPlayers()
+    end
+end)
+
+Players.PlayerAdded:Connect(function(plr)
+    if espPlayersOn then
+        plr.CharacterAdded:Connect(function(char)
+            wait(0.5)
+            createPlayerEsp(char)
+        end)
+    end
+end)
+Players.PlayerRemoving:Connect(function(plr)
+    if plr.Character then
+        removePlayerEsp(plr.Character)
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if espPlayersOn then
+        for _,plr in pairs(Players:GetPlayers()) do
+            if plr ~= Player and plr.Character then
+                if not playerEsps[plr.Character] then
+                    createPlayerEsp(plr.Character)
+                end
+            end
+        end
+    end
+end)
+
+Player.CharacterAdded:Connect(function()
+    if espPlayersOn then
+        wait(0.7)
+        enableEspPlayers()
+    end
+end)
+
+-------------------------
+-- ESTADO INICIAL
+-------------------------
+local espBaseOn = false
+local espPlayersOn = false
+
+-- FIM DO SCRIPT KING SCRIPTS HUB
+-- TikTok: @loofcwk
